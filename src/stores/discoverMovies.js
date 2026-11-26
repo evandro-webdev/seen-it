@@ -24,6 +24,12 @@ export const useDiscoverMoviesStore = defineStore("discoverMovies", () => {
   const categoryCurrentPage = ref(1);
   const categoryTotalPages = ref(1);
 
+  const CATEGORY_FETCHERS = {
+    popular: getPopularMovies,
+    topRated: getTopRatedMovies,
+    upcoming: getUpcomingMovies,
+  };
+
   async function loadDiscover() {
     if (popularMovies.value.length > 0) return;
 
@@ -49,16 +55,7 @@ export const useDiscoverMoviesStore = defineStore("discoverMovies", () => {
   }
 
   function getCategoryFetcher(category) {
-    switch (category) {
-      case "popular":
-        return getPopularMovies;
-      case "topRated":
-        return getTopRatedMovies;
-      case "upcoming":
-        return getUpcomingMovies;
-      default:
-        return getPopularMovies;
-    }
+    return CATEGORY_FETCHERS[category] || getPopularMovies;
   }
 
   async function selectCategory(categoryKey, title) {
@@ -107,7 +104,7 @@ export const useDiscoverMoviesStore = defineStore("discoverMovies", () => {
     }
   }
 
-  function clearCategory(){
+  function clearCategory() {
     selectedCategory.value = null;
     categoryTitle.value = "";
     categoryMovies.value = [];
