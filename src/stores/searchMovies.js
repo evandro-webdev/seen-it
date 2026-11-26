@@ -9,7 +9,7 @@ export const useSearchMoviesStore = defineStore("searchMovies", () => {
   const currentPage = ref(1);
   const totalPages = ref(1);
   const lastQuery = ref("");
-  
+
   const isLoading = ref(false);
   const isLoadingMore = ref(false);
 
@@ -76,6 +76,9 @@ export const useSearchMoviesStore = defineStore("searchMovies", () => {
   function clearSearch() {
     isSearching.value = false;
     searchResults.value = [];
+    lastQuery.value = "";
+    currentPage.value = 1;
+    totalPages.value = 1;
   }
 
   return {
