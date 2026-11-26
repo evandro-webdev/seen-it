@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { Calendar, Star } from "@lucide/vue";
-import { formatRating } from "@/utils/formatters";
+import { formatDate, formatRating } from "@/utils/formatters";
 import { useGroupsStore } from "@/stores/groups";
 import { getUserColor } from "@/constants/colors";
 
@@ -53,17 +53,6 @@ const badgeBackgroundColor = computed(() => {
 
 function handleImageError() {
   imageError.value = true;
-}
-
-function formatDate(dateString) {
-  if (!dateString) return "Em breve";
-  const [year, month, day] = dateString.split("-");
-
-  if (year > new Date().getFullYear()) {
-    return year;
-  }
-
-  return `${day}/${month}`;
 }
 </script>
 

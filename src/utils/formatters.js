@@ -72,3 +72,14 @@ export function formatRelativeTime(dateInput) {
     duration /= division.amount;
   }
 }
+
+export function formatDate(dateString) {
+  if (!dateString) return "Em breve";
+  const [year, month, day] = dateString.split("-");
+
+  if (year > new Date().getFullYear()) {
+    return year;
+  }
+
+  return `${day}/${month}`;
+}
