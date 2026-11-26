@@ -37,7 +37,10 @@ export const useGenreMoviesStore = defineStore("genreMovies", () => {
     }
 
     selectedGenreId.value = genreId;
-    genreTitle.value = `Filmes de ${genres.value.find((g) => g.id === genreId)?.name}`;
+
+    const genreName = genres.value.find((g) => g.id === genreId)?.name;
+    genreTitle.value = genreName ? `Filmes de ${genreName}` : "Filmes";
+    
     currentPage.value = 1;
     isLoadingGenreMovies.value = true;
 
