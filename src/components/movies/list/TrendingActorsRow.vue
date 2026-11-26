@@ -6,7 +6,7 @@ const trendingPeopleStore = useTrendingPeopleStore();
 
 trendingPeopleStore.loadTrendingPeople();
 
-const emit = defineEmits(["see-all", "select-actor"]);
+const emit = defineEmits(["see-all"]);
 
 function getInitials(name = "") {
   return name
@@ -15,6 +15,11 @@ function getInitials(name = "") {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || "")
     .join("");
+}
+
+function handleSeeActorMovies(actor) {
+  trendingPeopleStore.selectActor(actor);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 </script>
 
@@ -28,14 +33,6 @@ function getInitials(name = "") {
           Atores em alta
         </h2>
       </div>
-
-      <button
-        type="button"
-        @click="emit('see-all')"
-        class="text-xs font-semibold text-[#0088FF] hover:underline cursor-pointer"
-      >
-        Ver todos
-      </button>
     </div>
 
     <div
@@ -45,7 +42,7 @@ function getInitials(name = "") {
         v-for="actor in trendingPeopleStore.trendingActors"
         :key="actor.id"
         type="button"
-        @click="emit('select-actor', actor)"
+        @click="handleSeeActorMovies(actor)"
         class="flex flex-col items-center gap-2 shrink-0 w-24 sm:w-28 snap-start text-center cursor-pointer focus:outline-none"
       >
         <div

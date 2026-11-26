@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref, watch } from "vue";
 import { useDiscoverMoviesStore } from "@/stores/discoverMovies.js";
 import { useSearchMoviesStore } from "@/stores/searchMovies.js";
 import { useGenreMoviesStore } from "@/stores/genreMovies.js";
+import { useTrendingPeopleStore } from "@/stores/trendingPeople";
 import { useOnline } from "@vueuse/core";
 
 import SearchBar from "@/components/movies/SearchBar.vue";
@@ -13,8 +14,9 @@ import MoviesGrid from "@/components/movies/list/MoviesGrid.vue";
 import NotInternetConnection from "@/components/movies/ui/messages/NotInternetConnection.vue";
 
 const discoverMoviesStore = useDiscoverMoviesStore();
-const searchMoviesStore = useSearchMoviesStore();
 const genreMoviesStore = useGenreMoviesStore();
+const trendingPeopleStore = useTrendingPeopleStore();
+const searchMoviesStore = useSearchMoviesStore();
 
 const searchQuery = ref("");
 
@@ -139,6 +141,16 @@ function clearSearch() {
         :is-loading-more="discoverMoviesStore.isLoadingMoreCategoryMovies"
         show-back-button
         @back="discoverMoviesStore.clearCategory()"
+      />
+
+      <MoviesGrid
+        v-else-if="trendingPeopleStore.selectedActor"
+        :title="trendingPeopleStore.selectedActor.name"
+        :movies="trendingPeopleStore.actorMovies"
+        :is-loading="trendingPeopleStore.isLoadingActorMovies"
+        :is-loading-more="trendingPeopleStore.isLoadingMoreActorMovies"
+        show-back-button
+        @back="trendingPeopleStore.clearSelectedActor()"
       />
 
       <DiscoverHomeSection v-else />

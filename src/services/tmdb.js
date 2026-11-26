@@ -24,19 +24,22 @@ async function fetchTMDB(endpoint) {
 export async function searchMovies(query, page = 1) {
   if (!query?.trim()) return { results: [], page: 1, total_pages: 0 };
   return fetchTMDB(
-    `/search/movie?include_adult=false&language=pt-BR&query=${encodeURIComponent(query)}&page=${page}`
+    `/search/movie?include_adult=false&language=pt-BR&query=${encodeURIComponent(query)}&page=${page}`,
   );
 }
 
 export async function getMovie(movieId) {
-  const data = await fetchTMDB(`/movie/${movieId}?language=pt-BR&append_to_response=videos,credits`);
+  const data = await fetchTMDB(
+    `/movie/${movieId}?language=pt-BR&append_to_response=videos,credits`,
+  );
 
   const trailer =
     data.videos?.results?.find(
-      (v) => v.type === "Trailer" && v.site === "YouTube" && v.iso_639_1 === "pt"
+      (v) =>
+        v.type === "Trailer" && v.site === "YouTube" && v.iso_639_1 === "pt",
     ) ||
     data.videos?.results?.find(
-      (v) => v.type === "Trailer" && v.site === "YouTube"
+      (v) => v.type === "Trailer" && v.site === "YouTube",
     );
 
   return {
@@ -46,7 +49,9 @@ export async function getMovie(movieId) {
 }
 
 export async function getMovieWithCredits(movieId) {
-  return fetchTMDB(`/movie/${movieId}?language=pt-BR&append_to_response=credits`);
+  return fetchTMDB(
+    `/movie/${movieId}?language=pt-BR&append_to_response=credits`,
+  );
 }
 
 export async function getPopularMovies(page = 1) {
@@ -55,7 +60,7 @@ export async function getPopularMovies(page = 1) {
     `/discover/movie?include_adult=false&language=pt-BR&page=${page}` +
       `&with_original_language=${allowedLanguages}` +
       `&vote_count.gte=50` +
-      `&sort_by=popularity.desc`
+      `&sort_by=popularity.desc`,
   );
 }
 
@@ -65,7 +70,7 @@ export async function getTopRatedMovies(page = 1) {
     `/discover/movie?include_adult=false&language=pt-BR&page=${page}` +
       `&vote_count.gte=300` +
       `&with_original_language=${allowedLanguages}` +
-      `&sort_by=vote_average.desc`
+      `&sort_by=vote_average.desc`,
   );
 }
 
@@ -78,7 +83,7 @@ export async function getUpcomingMovies(page = 1) {
       `&primary_release_date.gte=${today}` +
       `&with_original_language=${allowedLanguages}` +
       `&popularity.gte=5` +
-      `&sort_by=popularity.desc`
+      `&sort_by=popularity.desc`,
   );
 }
 
@@ -97,10 +102,10 @@ export async function getMoviesByGenre(genreId, page = 1) {
       `&with_genres=${genreId}` +
       `&with_original_language=${allowedLanguages}` +
       `&vote_count.gte=20` +
-      `&sort_by=popularity.desc`
+      `&sort_by=popularity.desc`,
   );
 }
 
-export async function getTrendingPeople(){
-    return fetchTMDB(`/trending/person/week`);
+export async function getPersonMovies(personId) {
+  return fetchTMDB(`/person/${personId}/movie_credits?language=pt-BR`);
 }
