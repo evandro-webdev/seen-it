@@ -1,10 +1,10 @@
 <script setup>
-import { useTrendingPeopleStore } from "@/stores/trendingPeople";
+import { useActorStore } from "@/stores/actors";
 import { TrendingUp } from "@lucide/vue";
 
-const trendingPeopleStore = useTrendingPeopleStore();
+const actorStore = useActorStore();
 
-trendingPeopleStore.loadTrendingPeople();
+actorStore.loadTrendingActors();
 
 const emit = defineEmits(["see-all"]);
 
@@ -18,7 +18,7 @@ function getInitials(name = "") {
 }
 
 function handleSeeActorMovies(actor) {
-  trendingPeopleStore.selectActor(actor);
+  actorStore.selectActor(actor);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 </script>
@@ -39,7 +39,7 @@ function handleSeeActorMovies(actor) {
       class="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
     >
       <button
-        v-for="actor in trendingPeopleStore.trendingActors"
+        v-for="actor in actorStore.trendingActors"
         :key="actor.id"
         type="button"
         @click="handleSeeActorMovies(actor)"
