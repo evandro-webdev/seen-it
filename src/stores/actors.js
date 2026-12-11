@@ -1,27 +1,30 @@
 import { defineStore } from "pinia";
 import { ref } from "vue";
-import { getPopularMovies, getMovieWithCredits, getPersonMovies } from "@/services/tmdb.js";
+import {
+  getPopularMovies,
+  getMovieWithCredits,
+  getPersonMovies,
+} from "@/services/tmdb.js";
 
-export const useTrendingPeopleStore = defineStore("trendingPeople", () => {
+export const useActorStore = defineStore("actors", () => {
   const trendingActors = ref([]);
-  const isLoadingActors = ref(false);
+  const isLoadingTrending = ref(false);
 
   const selectedActor = ref(null);
   const actorMovies = ref([]);
   const isLoadingActorMovies = ref(false);
 
-  async function loadTrendingPeople() {
+  async function loadTrendingActors() {
     if (trendingActors.value.length > 0) return;
 
-    isLoadingActors.value = true;
+    isLoadingTrending.value = true;
+
     try {
       const popularData = await getPopularMovies();
       const topMovies = (popularData.results || []).slice(0, 9);
 
       const moviesWithCredits = await Promise.all(
-        topMovies.map((movie) =>
-          getMovieWithCredits(movie.id).catch(() => null),
-        ),
+        topMovies.map((movie) => getMovieWithCredits(movie.id)),
       );
 
       const uniqueActors = new Map();
@@ -45,7 +48,7 @@ export const useTrendingPeopleStore = defineStore("trendingPeople", () => {
     } catch (error) {
       console.error("Erro ao carregar atores em alta:", error);
     } finally {
-      isLoadingActors.value = false;
+      isLoadingTrending.value = false;
     }
   }
 
@@ -88,12 +91,12 @@ export const useTrendingPeopleStore = defineStore("trendingPeople", () => {
 
   return {
     trendingActors,
-    isLoadingActors,
+    isLoadingTrending,
     selectedActor,
     actorMovies,
     isLoadingActorMovies,
-    loadTrendingPeople,
+    loadTrendingActors,
     selectActor,
-    clearSelectedActor
+    clearSelectedActor,
   };
 });
