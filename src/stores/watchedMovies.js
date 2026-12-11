@@ -10,7 +10,7 @@ import {
   removeMyRatingDocument,
 } from "@/services/watchedMoviesService.js";
 
-export const useWatchedMoviesStore = defineStore("watched_movies", () => {
+export const useWatchedMoviesStore = defineStore("watchedMovies", () => {
   const watchedMovies = ref([]);
   const isLoading = ref(false);
   let unsubscribeListener = null;
