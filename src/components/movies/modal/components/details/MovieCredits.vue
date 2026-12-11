@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed } from "vue";
 import { useMovieDetailsStore } from "@/stores/movieDetails.js";
+import { useActorStore } from "@/stores/actors";
+import { useRouter } from "vue-router";
 
 import { Users, ChevronDown, Clapperboard } from "@lucide/vue";
 
@@ -11,7 +13,11 @@ const props = defineProps({
   },
 });
 
+const actorStore = useActorStore();
 const movieDetailsStore = useMovieDetailsStore();
+
+const router = useRouter();
+
 const movie = computed(() => movieDetailsStore.selectedMovie);
 
 const isOpen = ref(false);
@@ -49,6 +55,18 @@ const topCast = computed(() => {
 const hasCredits = computed(() => {
   return Boolean(directorName.value) || topCast.value.length > 0;
 });
+
+async function handleSeeActorMovies(actor) {
+  actorStore.selectActor(actor);
+
+  if (router.currentRoute.value.path !== "/discover") {
+    await router.push({ name: "discover" });
+  }
+
+  movieDetailsStore.closeModal();
+
+    window.scrollTo({ top: 0, behavior: "smooth" })
+}
 </script>
 
 <template>
@@ -107,6 +125,7 @@ const hasCredits = computed(() => {
           <span
             v-for="actor in topCast"
             :key="actor.id || actor.name"
+            @click="handleSeeActorMovies(actor)"
             class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-gray-100 dark:bg-[#181d2c] text-gray-700 dark:text-gray-300 border border-gray-200/60 dark:border-gray-800/80"
           >
             {{ actor.name }}
