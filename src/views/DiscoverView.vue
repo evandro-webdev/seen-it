@@ -1,9 +1,11 @@
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref, watch, computed } from "vue";
 import { useOnline } from "@vueuse/core";
+
 import { useDiscoverMoviesStore } from "@/stores/discoverMovies.js";
 import { useSearchMoviesStore } from "@/stores/searchMovies.js";
 import { useGenreMoviesStore } from "@/stores/genreMovies.js";
+
 import { useDiscoverGrid } from "@/composables/useDiscoverGrid.js";
 import { useInfiniteScroll } from "@/composables/useInfiniteScroll.js";
 
@@ -13,6 +15,7 @@ import DiscoverHomeSection from "@/components/movies/discover/DiscoverHomeSectio
 import MoviesSearchResults from "@/components/movies/discover/MoviesSearchResults.vue";
 import MoviesGrid from "@/components/movies/list/MoviesGrid.vue";
 import NotInternetConnection from "@/components/movies/ui/messages/NotInternetConnection.vue";
+import ResultsCount from "@/components/ui/ResultsCount.vue";
 
 const discoverMoviesStore = useDiscoverMoviesStore();
 const genreMoviesStore = useGenreMoviesStore();
@@ -20,7 +23,8 @@ const searchMoviesStore = useSearchMoviesStore();
 
 const isOnline = useOnline();
 const searchQuery = ref("");
-const { activeGrid, isBusy } = useDiscoverGrid();
+
+const { activeGrid, isBusy, resetGrid } = useDiscoverGrid();
 
 useInfiniteScroll(() => {
   if (searchMoviesStore.isSearching) {
@@ -35,18 +39,40 @@ useInfiniteScroll(() => {
   }
 });
 
+function handleSearch() {
+  resetGrid();
+  searchMoviesStore.searchForMovies(searchQuery.value);
+}
+
+watch(searchQuery, (query) => {
+  if (!query.trim()) searchMoviesStore.clearSearch();
+});
+
+const showResultsCount = computed(
+  () =>
+    searchMoviesStore.isSearching &&
+    !searchMoviesStore.isLoading &&
+    searchMoviesStore.searchResults.length > 0,
+);
+
+const showGenres = computed(() => {
+  const gridType = activeGrid.value?.type ?? null;
+
+  return (
+    isOnline.value &&
+    !searchMoviesStore.isSearching &&
+    !genreMoviesStore.isLoading &&
+    (gridType === null || gridType === "genre")
+  );
+});
+
 onMounted(() => {
   discoverMoviesStore.loadDiscover();
   genreMoviesStore.loadGenres();
 });
 
 onUnmounted(() => {
-  searchQuery.value = "";
   searchMoviesStore.clearSearch();
-});
-
-watch(searchQuery, (query) => {
-  if (!query.trim()) searchMoviesStore.clearSearch();
 });
 </script>
 
@@ -55,30 +81,15 @@ watch(searchQuery, (query) => {
     <div class="my-1 lg:py-14 space-y-3">
       <SearchBar
         v-model:search-query="searchQuery"
-        @search="searchMoviesStore.searchForMovies(searchQuery)"
+        @search="handleSearch"
       />
 
-      <div
-        v-if="
-          searchMoviesStore.isSearching &&
-          !discoverMoviesStore.isLoading &&
-          searchMoviesStore.searchResults.length
-        "
-        class="flex justify-end"
-      >
-        <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-          {{ searchMoviesStore.searchResults.length }} filmes encontrados
-        </span>
-      </div>
-
-      <MoviesGenres
-        v-if="
-          isOnline &&
-          !searchMoviesStore.isSearching &&
-          !activeGrid &&
-          !genreMoviesStore.isLoading
-        "
+      <ResultsCount
+        v-if="showResultsCount"
+        :count="searchMoviesStore.searchResults.length"
       />
+
+      <MoviesGenres v-if="showGenres" />
     </div>
 
     <NotInternetConnection v-if="!isOnline" />
@@ -96,12 +107,7 @@ watch(searchQuery, (query) => {
       <MoviesGrid
         v-else-if="activeGrid"
         :key="`${activeGrid.type}-${activeGrid.title}`"
-        :title="activeGrid.title"
-        :movies="activeGrid.movies"
-        :is-loading="activeGrid.isLoading"
-        :is-loading-more="activeGrid.isLoadingMore"
-        :show-back-button="activeGrid.showBackButton"
-        @back="activeGrid.back()"
+        :grid="activeGrid"
       />
 
       <DiscoverHomeSection v-else />
