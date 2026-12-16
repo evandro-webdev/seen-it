@@ -6,6 +6,8 @@ import {
   getPersonMovies,
 } from "@/services/tmdb.js";
 
+import { useSearchMoviesStore } from "./searchMovies";
+
 export const useActorStore = defineStore("actors", () => {
   const trendingActors = ref([]);
   const isLoadingTrending = ref(false);
@@ -13,6 +15,8 @@ export const useActorStore = defineStore("actors", () => {
   const selectedActor = ref(null);
   const actorMovies = ref([]);
   const isLoadingActorMovies = ref(false);
+
+  const searchStore = useSearchMoviesStore();
 
   async function loadTrendingActors() {
     if (trendingActors.value.length > 0) return;
@@ -53,6 +57,8 @@ export const useActorStore = defineStore("actors", () => {
   }
 
   async function selectActor(actor) {
+    searchStore.clearSearch()
+
     if (selectedActor.value?.id === actor.id) {
       clearSelectedActor();
       return;
