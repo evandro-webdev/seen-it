@@ -30,7 +30,7 @@ export function useDiscoverGrid() {
         isLoading: genreStore.isLoadingGenreMovies,
         isLoadingMore: genreStore.isLoadingMoreGenreMovies,
         showBackButton: true,
-        back: () => genreStore.clearGenre?.(),
+        back: () => genreStore.clearGenre(),
         loadMore: () => genreStore.loadMoreGenreMovies(),
       };
     }
@@ -55,5 +55,11 @@ export function useDiscoverGrid() {
     () => !!activeGrid.value?.isLoading || !!activeGrid.value?.isLoadingMore,
   );
 
-  return { activeGrid, isBusy };
+  function resetGrid() {
+    actorStore.clearSelectedActor();
+    genreStore.clearGenre();
+    discoverStore.clearCategory();
+  }
+
+  return { activeGrid, isBusy, resetGrid };
 }
