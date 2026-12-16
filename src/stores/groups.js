@@ -58,10 +58,10 @@ export const useGroupsStore = defineStore("groups", () => {
   }
 
   function stopListeners() {
-    if (unsubscribeListener) {
-      unsubscribeListener();
-      unsubscribeListener = null;
-    }
+    if (unsubscribeListener) unsubscribeListener();
+    unsubscribeListener = null;
+    groups.value = [];
+    clearActiveGroup();
   }
 
   function setupListeners() {
@@ -101,7 +101,7 @@ export const useGroupsStore = defineStore("groups", () => {
 
   async function createGroup(payload) {
     const parseResult = createGroupSchema.safeParse(payload);
-    
+
     if (!parseResult.success) {
       throw new Error("Dados inválidos. Tente novamente.");
     }
