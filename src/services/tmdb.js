@@ -28,6 +28,21 @@ export async function searchMovies(query, page = 1) {
   );
 }
 
+export async function searchMoviesWithCredits(query, page = 1) {
+  const data = await searchMovies(query, page);
+
+  const movies = await Promise.all(
+    (data.results || []).map((movie) =>
+      getMovieWithCredits(movie.id).catch(() => null),
+    ),
+  );
+
+  return {
+    movies: movies.filter(Boolean),
+    totalPages: data.total_pages || 1,
+  };
+}
+
 export async function getMovie(movieId) {
   const data = await fetchTMDB(
     `/movie/${movieId}?language=pt-BR&append_to_response=videos,credits`,

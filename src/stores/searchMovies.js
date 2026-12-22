@@ -1,95 +1,114 @@
 import { defineStore } from "pinia";
-import { ref } from "vue";
-import { getMovieWithCredits, searchMovies } from "@/services/tmdb.js";
+import { ref, computed } from "vue";
+import { searchMoviesWithCredits } from "@/services/tmdb.js";
 
 export const useSearchMoviesStore = defineStore("searchMovies", () => {
   const searchResults = ref([]);
   const isSearching = ref(false);
+  const isLoading = ref(false);
+  const isLoadingMore = ref(false);
 
   const currentPage = ref(1);
   const totalPages = ref(1);
   const lastQuery = ref("");
 
-  const isLoading = ref(false);
-  const isLoadingMore = ref(false);
+  let activeRequestId = 0;
 
-  async function searchForMovies(query) {
-    if (!query.trim()) return;
+  const hasMorePages = computed(() => currentPage.value < totalPages.value);
+  const isStale = (requestId) => requestId !== activeRequestId;
 
+  function resetResults() {
     searchResults.value = [];
     currentPage.value = 1;
     totalPages.value = 1;
-    lastQuery.value = query;
+    isLoading.value = false;
+    isLoadingMore.value = false;
+  }
 
+  async function searchForMovies(query) {
+    const trimmedQuery = query.trim();
+    if (!trimmedQuery) return;
+
+    if (
+      trimmedQuery === lastQuery.value &&
+      isSearching.value &&
+      searchResults.value.length > 0
+    ) {
+      return;
+    }
+
+    const requestId = ++activeRequestId;
+
+    resetResults();
+    lastQuery.value = trimmedQuery;
     isSearching.value = true;
     isLoading.value = true;
 
     try {
-      const data = await searchMovies(query, 1);
-      totalPages.value = data.total_pages;
-
-      const moviesWithCredits = await Promise.all(
-        data.results.map((movie) =>
-          getMovieWithCredits(movie.id).catch(() => null),
-        ),
+      const { movies, totalPages: pages } = await searchMoviesWithCredits(
+        trimmedQuery,
+        1,
       );
+      if (isStale(requestId)) return;
 
-      searchResults.value = moviesWithCredits.filter(Boolean);
+      searchResults.value = movies;
+      totalPages.value = pages;
     } catch (error) {
-      console.error("Erro ao buscar filmes:", error);
+      if (!isStale(requestId)) console.error("Erro ao buscar filmes:", error);
     } finally {
-      isLoading.value = false;
+      if (!isStale(requestId)) isLoading.value = false;
     }
   }
 
   async function loadMoreMovies() {
     if (
+      isLoading.value ||
       isLoadingMore.value ||
-      currentPage.value >= totalPages.value ||
+      !hasMorePages.value ||
       !lastQuery.value
     ) {
       return;
     }
 
-    isLoadingMore.value = true;
+    const requestId = activeRequestId;
     const nextPage = currentPage.value + 1;
+    isLoadingMore.value = true;
 
     try {
-      const data = await searchMovies(lastQuery.value, nextPage);
-
-      const newMovies = await Promise.all(
-        data.results.map((movie) =>
-          getMovieWithCredits(movie.id).catch(() => null),
-        ),
+      const { movies, totalPages: pages } = await searchMoviesWithCredits(
+        lastQuery.value,
+        nextPage,
       );
+      if (isStale(requestId)) return;
 
-      const validNewMovies = newMovies.filter(Boolean);
-      searchResults.value = [...searchResults.value, ...validNewMovies];
+      const existingIds = new Set(searchResults.value.map((m) => m.id));
+      const newMovies = movies.filter((m) => !existingIds.has(m.id));
+
+      searchResults.value = [...searchResults.value, ...newMovies];
+      totalPages.value = pages;
       currentPage.value = nextPage;
     } catch (error) {
-      console.error("Erro ao carregar mais filmes:", error);
+      if (!isStale(requestId))
+        console.error("Erro ao carregar mais filmes:", error);
     } finally {
-      isLoadingMore.value = false;
+      if (!isStale(requestId)) isLoadingMore.value = false;
     }
   }
 
   function clearSearch() {
+    activeRequestId++;
+    resetResults();
     isSearching.value = false;
-    searchResults.value = [];
     lastQuery.value = "";
-    currentPage.value = 1;
-    totalPages.value = 1;
   }
 
   return {
     searchResults,
-    searchForMovies,
     isSearching,
     isLoading,
-    clearSearch,
-    currentPage,
-    totalPages,
     isLoadingMore,
+    searchForMovies,
     loadMoreMovies,
+    clearSearch,
   };
 });
