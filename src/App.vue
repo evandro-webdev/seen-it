@@ -6,6 +6,8 @@ import GroupsModal from "./components/groups/GroupsModal.vue";
 import NotificationsModal from "./components/notifications/NotificationsModal.vue";
 import ToastContainer from "./components/ui/ToastContainer.vue";
 
+import { useSessionListeners } from "./composables/useSessionListeners.js";
+
 useSessionListeners();
 </script>
 

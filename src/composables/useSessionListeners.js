@@ -1,4 +1,9 @@
+import { watch } from "vue";
 import { useAuthStore } from "@/stores/auth";
+import { useGroupsStore } from "@/stores/groups";
+import { useNotificationsStore } from "@/stores/notifications";
+import { useSavedMoviesStore } from "@/stores/savedMovies";
+import { useWatchedMoviesStore } from "@/stores/watchedMovies";
 
 export function useSessionListeners() {
   const authStore = useAuthStore();
