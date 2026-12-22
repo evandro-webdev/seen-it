@@ -15,10 +15,8 @@ export function useDiscoverGrid() {
         title: `Filmes de ${actorStore.selectedActor.name}`,
         movies: actorStore.actorMovies,
         isLoading: actorStore.isLoadingActorMovies,
-        isLoadingMore: false,
         showBackButton: true,
-        back: () => actorStore.clearSelectedActor(),
-        loadMore: () => actorStore.showMoreActorMovies?.(),
+        back: () => actorStore.clearSelectedActor()
       };
     }
 
